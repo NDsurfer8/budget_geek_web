@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Budget Geek — Know what you can spend today</title>
+<meta name="description" content="Budget Geek turns your paychecks and bills into one simple daily number, so you can stop doing math and get on with your day. Free to start on iPhone and Android." />
+<link rel="canonical" href="https://budgetgeek.ai/" />
+
+<meta property="og:title" content="Budget Geek — Know what you can spend today" />
+<meta property="og:description" content="One daily number that knows when you get paid and what your bills need. Type “coffee 4.50” or snap a receipt and it fills in the rest." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://budgetgeek.ai/" />
+<meta property="og:image" content="https://budgetgeek.ai/img/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#0b1220" />
+
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/css/site.css" />
+
+<style>
+  /* hero */
+  .hero { padding: clamp(48px, 8vw, 92px) 0 clamp(40px, 6vw, 72px); }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(36px, 5vw, 72px); align-items: center; }
+  .hero h1 { font-size: clamp(2.6rem, 5.2vw, 4rem); margin: 18px 0 0; }
+  .hero h1 .hl { color: var(--mint); position: relative; white-space: nowrap; }
+  .hero h1 .hl::after { content: ""; position: absolute; left: 0; right: 0; bottom: .04em; height: .38em; background: var(--mint); opacity: .16; border-radius: 4px; z-index: -1; }
+  .hero-sub { font-size: 1.2rem; color: var(--text-soft); max-width: 30em; margin: 24px 0 0; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 14px; margin: 32px 0 0; }
+  .hero-meta { margin-top: 22px; font-size: .95rem; color: var(--text-faint); font-weight: 700; }
+  .hero-meta b { color: var(--text); }
+  @media (max-width: 880px) { .hero-grid { grid-template-columns: 1fr; } .hero-cta .btn { flex: 1 1 auto; } }
+
+  /* signature: the Today screen */
+  .phone { background: var(--surface); border-radius: var(--r-lg); border: 1px solid var(--line); box-shadow: var(--shadow-glow); padding: 22px 20px 20px; max-width: 400px; margin-left: auto; width: 100%; }
+  @media (max-width: 880px) { .phone { margin: 0 auto; } }
+  .today-label { font-weight: 800; font-size: .82rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-faint); }
+  .today-num { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 4rem; line-height: 1; margin-top: 8px; color: var(--mint); letter-spacing: -.01em; }
+  .today-num small { font-size: 2rem; vertical-align: .55em; margin-right: 2px; }
+  .today-sub { color: var(--text-soft); font-weight: 600; margin-top: 8px; }
+  .pay-chip { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; background: rgba(185,165,242,.12); color: var(--lilac); border-radius: 999px; padding: 6px 12px; font-size: .85rem; font-weight: 800; }
+  .pay-chip svg { width: 16px; height: 16px; }
+
+  .rows { margin-top: 20px; border-top: 1px solid var(--line); }
+  .row { display: flex; align-items: center; gap: 12px; padding: 13px 2px; border-bottom: 1px solid var(--line); opacity: 0; transform: translateY(10px); animation: rise .5s ease forwards; }
+  .row:nth-child(1) { animation-delay: .2s; }
+  .row:nth-child(2) { animation-delay: .7s; }
+  .row:nth-child(3) { animation-delay: 1.2s; }
+  .row .ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); color: var(--text-soft); flex: none; }
+  .row .ico svg { width: 19px; height: 19px; }
+  .row .what { flex: 1; min-width: 0; }
+  .row .name { font-weight: 800; }
+  .row .note { font-size: .84rem; color: var(--text-faint); font-weight: 600; }
+  .row .amt { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .row .held { color: var(--warn); font-size: .8rem; font-weight: 800; }
+
+  .quick { display: flex; align-items: center; gap: 10px; margin-top: 16px; background: var(--surface-2); border-radius: 999px; padding: 8px 8px 8px 18px; opacity: 0; animation: rise .5s ease 1.7s forwards; }
+  .quick .typed { flex: 1; font-weight: 700; color: var(--text); }
+  .quick .caret { display: inline-block; width: 2px; height: 1.1em; background: var(--mint); vertical-align: -.2em; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+  .quick .go { width: 36px; height: 36px; border-radius: 50%; background: var(--grad); display: grid; place-items: center; color: #06140e; flex: none; }
+  .quick .go svg { width: 18px; height: 18px; }
+
+  /* thesis */
+  .thesis { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(34px, 5vw, 56px); text-align: center; }
+  .thesis p { font-family: "Fredoka", sans-serif; font-weight: 500; font-size: clamp(1.5rem, 3.4vw, 2.3rem); line-height: 1.25; max-width: 19em; margin: 0 auto; }
+  .thesis .hl { color: var(--mint); }
+
+  /* sections */
+  .section { padding: clamp(56px, 9vw, 100px) 0; }
+  .section-head { max-width: 32em; margin-bottom: 46px; }
+  .section-head h2 { font-size: clamp(2rem, 4.2vw, 3rem); margin-top: 14px; }
+  .section-head p { color: var(--text-soft); font-size: 1.12rem; margin-top: 16px; }
+
+  /* features */
+  .feat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  @media (max-width: 720px) { .feat-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 30px; box-shadow: var(--shadow-card); transition: transform .2s ease, border-color .2s ease; }
+  .card:hover { transform: translateY(-4px); border-color: rgba(52,227,160,.4); }
+  .card-ico { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; margin-bottom: 18px; background: var(--mint-tint); color: var(--mint); }
+  .card-ico svg { width: 24px; height: 24px; }
+  .card h3 { font-size: 1.35rem; }
+  .card p { color: var(--text-soft); margin-top: 10px; font-size: 1.04rem; }
+  .card code { font-family: inherit; font-weight: 800; color: var(--text); background: var(--surface-2); padding: 1px 8px; border-radius: 6px; }
+
+  /* how it works */
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  @media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+  .step { padding-top: 16px; border-top: 2px solid var(--line); }
+  .step-n { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 2.4rem; color: var(--mint); line-height: 1; }
+  .step h3 { font-size: 1.3rem; margin-top: 12px; }
+  .step p { color: var(--text-soft); margin-top: 9px; }
+
+  /* pricing */
+  .plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  @media (max-width: 720px) { .plans { grid-template-columns: 1fr; } }
+  .plan { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 30px; }
+  .plan.pro { border-color: rgba(52,227,160,.45); box-shadow: var(--shadow-glow); }
+  .plan h3 { font-size: 1.5rem; }
+  .plan .tag { color: var(--text-faint); font-weight: 700; margin-top: 4px; }
+  .plan ul { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 12px; }
+  .plan li { display: flex; gap: 10px; color: var(--text-soft); font-weight: 600; }
+  .plan li svg { width: 20px; height: 20px; color: var(--mint); flex: none; margin-top: 3px; }
+  .plans-note { color: var(--text-faint); font-weight: 600; margin-top: 18px; font-size: .95rem; }
+
+  /* trust */
+  .trust { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; padding: 34px 0; border-block: 1px solid var(--line); }
+  @media (max-width: 860px) { .trust { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 480px) { .trust { grid-template-columns: 1fr; } }
+  .trust div { display: flex; gap: 12px; align-items: flex-start; }
+  .trust svg { width: 22px; height: 22px; color: var(--mint); flex: none; margin-top: 2px; }
+  .trust b { display: block; }
+  .trust span { color: var(--text-soft); font-size: .95rem; }
+
+  /* cta */
+  .cta-band { background: var(--grad); border-radius: var(--r-lg); padding: clamp(44px, 6vw, 76px); text-align: center; color: #06140e; box-shadow: var(--shadow-glow); }
+  .cta-band h2 { font-size: clamp(2rem, 4.4vw, 3.1rem); }
+  .cta-band p { color: rgba(6,20,14,.8); font-size: 1.14rem; margin: 16px auto 30px; max-width: 26em; font-weight: 600; }
+  .cta-band .btn-primary { background: #0b1220; color: #fff; box-shadow: none; }
+  .cta-band .btn-ghost { color: #06140e; border-color: rgba(6,20,14,.4); }
+  .cta-band .btn-ghost:hover { color: #06140e; border-color: #06140e; background: rgba(255,255,255,.18); }
+  .cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .row, .quick { animation: none; opacity: 1; transform: none; } .quick .caret { animation: none; } }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top"><img src="/img/icon-192.png" alt="" width="34" height="34" /><span>Budget<span class="geek">Geek</span></span></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a class="btn btn-primary" href="#get">Get the app</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Budgeting for iPhone &amp; Android</span>
+        <h1>Know what you<br />can <span class="hl">spend today.</span></h1>
+        <p class="hero-sub">Budget Geek turns your paychecks and bills into one simple daily number, so you can stop doing math and get on with your day.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="https://apps.apple.com/us/app/id6751174182">Download on the App Store</a>
+          <a class="btn btn-ghost" href="https://play.google.com/store/apps/details?id=com.ndsurf888.budgetgeek">Get it on Google Play</a>
+        </div>
+        <p class="hero-meta"><b>Free to start</b> · no sign-up to begin · <b>10 languages</b>, any currency</p>
+      </div>
+
+      <!-- signature: the Today number, as the app shows it -->
+      <div class="phone" role="img" aria-label="Example Budget Geek screen: 38 dollars 40 left to spend today, Friday’s paycheck not counted yet, rent held back, and a Quick Add of coffee 4.50">
+        <div class="today-label">Left to spend today</div>
+        <div class="today-num"><small>$</small>38.40</div>
+        <div class="today-sub">Safe to spend until payday</div>
+        <div class="pay-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          Friday’s paycheck not counted yet
+        </div>
+
+        <div class="rows">
+          <div class="row">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
+            <div class="what"><div class="name">Rent</div><div class="note">Due the 1st · autopay</div></div>
+            <div><div class="amt">$1,250</div><div class="held">Held back</div></div>
+          </div>
+          <div class="row">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/><circle cx="12" cy="12" r="9"/></svg></span>
+            <div class="what"><div class="name">Savings</div><div class="note">Set aside every month</div></div>
+            <div class="amt">$200</div>
+          </div>
+          <div class="row">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 9h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2M12 3v2"/></svg></span>
+            <div class="what"><div class="name">Coffee</div><div class="note">Food &amp; drink · just now</div></div>
+            <div class="amt">$4.50</div>
+          </div>
+        </div>
+
+        <div class="quick" aria-hidden="true">
+          <span class="typed">coffee 4.50<span class="caret"></span></span>
+          <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- THESIS -->
+  <section class="wrap" style="padding-bottom: clamp(20px,4vw,40px)">
+    <div class="thesis reveal">
+      <p>Most budget apps show you a list and a balance and leave the math to you. Budget Geek does the math and hands back <span class="hl">one number you can trust.</span></p>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">What you get</span>
+        <h2>Less budgeting. More knowing.</h2>
+        <p>Everything in Budget Geek points at one question: how much can I safely spend today?</p>
+      </div>
+
+      <div class="feat-grid">
+        <div class="card reveal">
+          <div class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.4-.9-1.4-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.9 2.5 2-1 2-2.5 2c-1.1 0-2.1-.6-2.5-1.5M12 6.5V8M12 16v1.5"/></svg></div>
+          <h3>One number, already worked out</h3>
+          <p>Budget Geek takes your income, sets aside your bills and savings, and spreads what's left over the days ahead. Spend less today and the extra rolls into tomorrow.</p>
+        </div>
+        <div class="card reveal">
+          <div class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></div>
+          <h3>Knows when you get paid</h3>
+          <p>A paycheck that hasn't landed yet isn't counted as money you have, and bills due before payday are held back first. No more coming up short on the 12th.</p>
+        </div>
+        <div class="card reveal">
+          <div class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></div>
+          <h3>Just say it</h3>
+          <p>Type <code>coffee 4.50</code> or snap a receipt and Quick Add fills in the amount, category and date. No forms, no category picking.</p>
+        </div>
+        <div class="card reveal">
+          <div class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></div>
+          <h3>Bills that look after themselves</h3>
+          <p>Real weekly, every-other-week and monthly schedules. Autopay bills mark themselves paid, and reminders nudge you about the rest.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" id="how" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">How it works</span>
+        <h2>Set it up once. Check it daily.</h2>
+        <p>A couple of minutes of setup, then a glance a day is all it takes.</p>
+      </div>
+      <div class="steps">
+        <div class="step reveal">
+          <div class="step-n">01</div>
+          <h3>Add your pay</h3>
+          <p>Enter what you earn and when it arrives — weekly, every other week or monthly.</p>
+        </div>
+        <div class="step reveal">
+          <div class="step-n">02</div>
+          <h3>Add your bills</h3>
+          <p>Rent, phone, subscriptions. Budget Geek holds that money back so it's never counted as spendable.</p>
+        </div>
+        <div class="step reveal">
+          <div class="step-n">03</div>
+          <h3>Check your number</h3>
+          <p>Log spending as you go with Quick Add. Your daily number updates on the spot, so you always know where you stand.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIVACY STRIP -->
+  <section class="wrap reveal" aria-label="Privacy and security">
+    <div class="trust">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><p><b>Encrypted</b><span>Your budget is encrypted before it's saved.</span></p></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18M5 10v9M19 10v9M9 10v9M15 10v9M3 21h18M12 3l9 5H3z"/></svg><p><b>No bank login</b><span>You add what matters. We never ask for your bank password.</span></p></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><p><b>No ads, no selling</b><span>No ad trackers, and your data is never sold.</span></p></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><p><b>Face ID lock</b><span>Keep your budget private on a shared phone.</span></p></div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="section" id="pricing">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Pricing</span>
+        <h2>Free does the job. Premium makes it effortless.</h2>
+        <p>The daily number is never behind a paywall.</p>
+      </div>
+      <div class="plans">
+        <div class="plan reveal">
+          <h3>Free</h3>
+          <p class="tag">Everything you need to budget</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Your daily safe-to-spend number</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Paydays, bills and reminders</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>10 Quick Adds a month</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Face ID lock</li>
+          </ul>
+        </div>
+        <div class="plan pro reveal">
+          <h3>Premium</h3>
+          <p class="tag">For people who log everything</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Unlimited Quick Add, by text or receipt</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Unlimited transactions and income sources</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Extra color themes</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Support an independent app</li>
+          </ul>
+        </div>
+      </div>
+      <p class="plans-note">Current prices are shown in the app. Purchases go through Apple or Google, and subscriptions can be canceled anytime.</p>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section" id="get" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta-band reveal">
+        <h2>Check the number. Then relax.</h2>
+        <p>Download Budget Geek and see what you can spend today in about two minutes. Free to start.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://apps.apple.com/us/app/id6751174182">Download on the App Store</a>
+          <a class="btn btn-ghost" href="https://play.google.com/store/apps/details?id=com.ndsurf888.budgetgeek">Get it on Google Play</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-inner">
+      <a class="brand" href="#top"><img src="/img/icon-192.png" alt="" width="34" height="34" /><span>Budget<span class="geek">Geek</span></span></a>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="mailto:support@vectorfi.ai">Support</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </nav>
+    </div>
+    <p class="foot-note">© 2026 VectorFi. Budget Geek is not a bank or a financial adviser.</p>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var items = document.querySelectorAll(".reveal");
+    if (reduce || !("IntersectionObserver" in window)) {
+      items.forEach(function (el) { el.classList.add("in"); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.15 });
+    items.forEach(function (el) { io.observe(el); });
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,51 @@
+# Budget Geek website — static, no build step.
+[build]
+  publish = "."
+
+# Clean URLs (the app and store listings link to these)
+[[redirects]]
+  from = "/privacy"
+  to = "/privacy.html"
+  status = 200
+[[redirects]]
+  from = "/terms"
+  to = "/terms.html"
+  status = 200
+[[redirects]]
+  from = "/privacy-policy"
+  to = "/privacy"
+  status = 301
+[[redirects]]
+  from = "/tos"
+  to = "/terms"
+  status = 301
+[[redirects]]
+  from = "/terms-of-service"
+  to = "/terms"
+  status = 301
+
+# www -> apex
+[[redirects]]
+  from = "https://www.budgetgeek.ai/*"
+  to = "https://budgetgeek.ai/:splat"
+  status = 301
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    Content-Security-Policy = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/css/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
