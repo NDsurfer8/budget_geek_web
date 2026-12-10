@@ -1,12 +1,12 @@
 /* Budget Geek — shared styles for every page */
 :root {
-  --bg: #0b1220;
-  --bg-soft: #0f1829;
-  --surface: #131d31;
-  --surface-2: #1b2740;
+  --bg: #15131f;
+  --bg-soft: #1a1726;
+  --surface: #201d2d;
+  --surface-2: #2b273b;
   --text: #f4f1fb;
-  --text-soft: #a9b4c9;
-  --text-faint: #7c88a0;
+  --text-soft: #b3aec6;
+  --text-faint: #8782a0;
   --mint: #34e3a0;
   --mint-bright: #5cf0b6;
   --mint-deep: #0b8361;
