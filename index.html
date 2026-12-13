@@ -13,7 +13,8 @@
 <meta property="og:url" content="https://budgetgeek.ai/" />
 <meta property="og:image" content="https://budgetgeek.ai/img/og.png" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="theme-color" content="#15131f" />
+<meta name="theme-color" content="#f6f6f8" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#15131f" media="(prefers-color-scheme: dark)" />
 
 <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png" />
@@ -41,11 +42,27 @@
   /* signature: the Today screen */
   .phone { background: var(--surface); border-radius: var(--r-lg); border: 1px solid var(--line); box-shadow: var(--shadow-glow); padding: 22px 20px 20px; max-width: 400px; margin-left: auto; width: 100%; }
   @media (max-width: 880px) { .phone { margin: 0 auto; } }
-  .today-label { font-weight: 800; font-size: .82rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-faint); }
-  .today-num { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 4rem; line-height: 1; margin-top: 8px; color: var(--mint); letter-spacing: -.01em; }
+  .phone { text-align: center; }
+  .phone .quick { text-align: left; }
+  .geek-face { width: 96px; height: 45px; color: var(--text-soft); display: block; margin: 4px auto 10px; animation: float 3.2s ease-in-out infinite; }
+  .geek-eye { font-family: "Nunito", sans-serif; font-weight: 900; font-size: 21px; fill: var(--mint); text-anchor: middle; }
+  .today-label { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: 1rem; color: var(--text-soft); }
+  .today-label svg { width: 16px; height: 16px; }
+  .today-num { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 4rem; line-height: 1; margin-top: 6px; color: var(--text); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
   .today-num small { font-size: 2rem; vertical-align: .55em; margin-right: 2px; }
   .today-sub { color: var(--text-soft); font-weight: 600; margin-top: 8px; }
-  .pay-chip { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; background: rgba(185,165,242,.12); color: var(--lilac); border-radius: 999px; padding: 6px 12px; font-size: .85rem; font-weight: 800; }
+  .pay-chip { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; background: color-mix(in srgb, var(--lilac) 12%, transparent); color: var(--text); border-radius: 999px; padding: 7px 14px; font-size: .88rem; font-weight: 700; }
+  .pay-chip svg { color: var(--lilac); }
+
+  /* the days ahead, like the chart on Today */
+  .days { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 22px; padding-top: 8px; }
+  .days-line { position: absolute; inset: 0 0 0 0; width: 100%; height: 100%; }
+  .days-line path { fill: none; stroke: var(--mint); stroke-width: 2.5; vector-effect: non-scaling-stroke; opacity: .55; }
+  .day { position: relative; background: var(--surface); border: 2.5px solid var(--mint); border-radius: 18px; padding: 8px 6px; display: grid; gap: 2px; opacity: 0; transform: translateY(10px); animation: rise .5s ease forwards; }
+  .day:nth-of-type(1) { animation-delay: .2s; } .day:nth-of-type(2) { animation-delay: .45s; } .day:nth-of-type(3) { animation-delay: .7s; }
+  .day span { font-size: .8rem; font-weight: 700; color: var(--text-faint); }
+  .day b { font-size: 1.05rem; font-weight: 800; color: var(--mint); font-variant-numeric: tabular-nums; }
+  .day.today { background: color-mix(in srgb, var(--mint) 12%, var(--surface)); }
   .pay-chip svg { width: 16px; height: 16px; }
 
   .rows { margin-top: 20px; border-top: 1px solid var(--line); }
@@ -64,7 +81,7 @@
   .quick { display: flex; align-items: center; gap: 10px; margin-top: 16px; background: var(--surface-2); border-radius: 999px; padding: 8px 8px 8px 18px; opacity: 0; animation: rise .5s ease 1.7s forwards; }
   .quick .typed { flex: 1; font-weight: 700; color: var(--text); }
   .quick .caret { display: inline-block; width: 2px; height: 1.1em; background: var(--mint); vertical-align: -.2em; margin-left: 2px; animation: blink 1s steps(1) infinite; }
-  .quick .go { width: 36px; height: 36px; border-radius: 50%; background: var(--grad); display: grid; place-items: center; color: #06140e; flex: none; }
+  .quick .go { width: 36px; height: 36px; border-radius: 50%; background: var(--grad); display: grid; place-items: center; color: var(--on-grad); flex: none; }
   .quick .go svg { width: 18px; height: 18px; }
 
   /* thesis */
@@ -119,17 +136,18 @@
   .trust span { color: var(--text-soft); font-size: .95rem; }
 
   /* cta */
-  .cta-band { background: var(--grad); border-radius: var(--r-lg); padding: clamp(44px, 6vw, 76px); text-align: center; color: #06140e; box-shadow: var(--shadow-glow); }
+  .cta-band { background: var(--grad); border-radius: var(--r-lg); padding: clamp(44px, 6vw, 76px); text-align: center; color: var(--on-grad); box-shadow: var(--shadow-glow); }
   .cta-band h2 { font-size: clamp(2rem, 4.4vw, 3.1rem); }
-  .cta-band p { color: rgba(6,20,14,.8); font-size: 1.14rem; margin: 16px auto 30px; max-width: 26em; font-weight: 600; }
+  .cta-band p { color: var(--on-grad); opacity: .85; font-size: 1.14rem; margin: 16px auto 30px; max-width: 26em; font-weight: 600; }
   .cta-band .btn-primary { background: #15131f; color: #fff; box-shadow: none; }
-  .cta-band .btn-ghost { color: #06140e; border-color: rgba(6,20,14,.4); }
-  .cta-band .btn-ghost:hover { color: #06140e; border-color: #06140e; background: rgba(255,255,255,.18); }
+  .cta-band .btn-ghost { color: var(--on-grad); border-color: color-mix(in srgb, var(--on-grad) 45%, transparent); }
+  .cta-band .btn-ghost:hover { color: var(--on-grad); border-color: var(--on-grad); background: rgba(255,255,255,.18); }
   .cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
 
   @keyframes rise { to { opacity: 1; transform: none; } }
+  @keyframes float { 50% { transform: translateY(-4px); } }
   @keyframes blink { 50% { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .row, .quick { animation: none; opacity: 1; transform: none; } .quick .caret { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .row, .quick, .day, .geek-face { animation: none; opacity: 1; transform: none; } .quick .caret { animation: none; } }
 </style>
 </head>
 <body>
@@ -162,32 +180,31 @@
         <p class="hero-meta"><b>Free to start</b> · no sign-up to begin · <b>10 languages</b>, any currency</p>
       </div>
 
-      <!-- signature: the Today number, as the app shows it -->
-      <div class="phone" role="img" aria-label="Example Budget Geek screen: 38 dollars 40 left to spend today, bills and savings already covered, Friday’s paycheck not counted yet, and a Quick Add of coffee 4.50">
-        <div class="today-label">Left to spend today</div>
+      <!-- signature: the Today screen, as the app shows it -->
+      <div class="phone" role="img" aria-label="Example Budget Geek Today screen: the Budget Geek's glasses with dollar-sign eyes, 38 dollars 40 left today, 1,400 dollars of pay arriving Friday, the next two days at 52 dollars 10, and a Quick Add of coffee 4.50">
+        <svg class="geek-face" viewBox="0 0 120 56" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="4" width="46" height="34" rx="13" />
+            <rect x="68" y="4" width="46" height="34" rx="13" />
+            <path d="M52 15c3-4 13-4 16 0" />
+            <path d="M51 46c4 5 14 5 18 0" />
+          </g>
+          <text x="29" y="29" class="geek-eye">$</text>
+          <text x="91" y="29" class="geek-eye">$</text>
+        </svg>
+        <div class="today-label">Left today <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5" stroke-linecap="round"/></svg></div>
         <div class="today-num"><small>$</small>38.40</div>
-        <div class="today-sub">Bills and savings are already covered</div>
         <div class="pay-chip">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-          Friday’s paycheck not counted yet
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          $1,400 arrives Friday
         </div>
 
-        <div class="rows">
-          <div class="row">
-            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
-            <div class="what"><div class="name">Rent</div><div class="note">Autopay on the 1st</div></div>
-            <div><div class="amt">$1,250</div><div class="held">Held back</div></div>
-          </div>
-          <div class="row">
-            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/><circle cx="12" cy="12" r="9"/></svg></span>
-            <div class="what"><div class="name">Savings</div><div class="note">Saving this month</div></div>
-            <div class="amt">$200</div>
-          </div>
-          <div class="row">
-            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 9h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2M12 3v2"/></svg></span>
-            <div class="what"><div class="name">Coffee</div><div class="note">Food &amp; drink · just now</div></div>
-            <div class="amt">$4.50</div>
-          </div>
+        <!-- the days ahead, as the chart on Today shows them -->
+        <div class="days" aria-hidden="true">
+          <svg class="days-line" viewBox="0 0 300 70" preserveAspectRatio="none"><path d="M0 52 C 40 52, 60 44, 50 44 S 120 30, 150 26 S 230 22, 250 22 S 290 22, 300 22" /></svg>
+          <div class="day today"><span>Today</span><b>$38.40</b></div>
+          <div class="day"><span>Sat 13</span><b>$52.10</b></div>
+          <div class="day"><span>Sun 14</span><b>$52.10</b></div>
         </div>
 
         <div class="quick" aria-hidden="true">
@@ -221,9 +238,19 @@
           <p>Budget Geek takes your income, sets aside your bills and savings, and spreads what's left over the days ahead. Spend less today and the extra rolls into tomorrow.</p>
         </div>
         <div class="card reveal">
+          <div class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="8" height="7" rx="2.5"/><rect x="13.5" y="6" width="8" height="7" rx="2.5"/><path d="M10.5 8.5c1-1 2-1 3 0M9.5 17c1.5 1.5 3.5 1.5 5 0"/></svg></div>
+          <h3>Your Budget Geek</h3>
+          <p>A friendly guide walks you through setup one step at a time, then shows exactly how your first number is worked out. Tap your number anytime to see the sum behind it.</p>
+        </div>
+        <div class="card reveal">
+          <div class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17c3-1 4-7 7-7s4 4 7 4 4-6 4-6"/><path d="M3 21h18"/></svg></div>
+          <h3>See the days ahead</h3>
+          <p>A chart shows where your money is heading for the rest of the month, payday included. Drag a day down to try a purchase and watch every day after it adjust before you spend.</p>
+        </div>
+        <div class="card reveal">
           <div class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></div>
           <h3>Knows when you get paid</h3>
-          <p>A paycheck that hasn't landed yet isn't counted as money you have, and bills due before payday are held back first. No more coming up short on the 12th.</p>
+          <p>Your number plans for the whole month, pay still to come included, but it never lets you spend money you don't have yet. Bills due before payday are held back first, so you don't come up short on the 12th.</p>
         </div>
         <div class="card reveal">
           <div class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></div>
@@ -252,8 +279,8 @@
         </div>
         <div class="card reveal">
           <div class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg></div>
-          <h3>On your Home Screen</h3>
-          <p>The iPhone widget shows what's left to spend today, with a button that opens straight to Quick Add.</p>
+          <h3>On your Home Screen and Lock Screen</h3>
+          <p>iPhone widgets show what's left to spend today at a glance, with a button that opens straight to Quick Add.</p>
         </div>
       </div>
     </div>
@@ -265,18 +292,18 @@
       <div class="section-head reveal">
         <span class="eyebrow">How it works</span>
         <h2>Set it up once. Check it daily.</h2>
-        <p>A couple of minutes of setup, then a glance a day is all it takes.</p>
+        <p>About a minute of setup, then a glance a day is all it takes.</p>
       </div>
       <div class="steps">
         <div class="step reveal">
           <div class="step-n">01</div>
           <h3>Add your pay</h3>
-          <p>Enter what you earn and when it arrives — weekly, every other week or monthly.</p>
+          <p>Your Budget Geek walks you through it: what you earn and when it arrives, weekly, every other week or monthly.</p>
         </div>
         <div class="step reveal">
           <div class="step-n">02</div>
           <h3>Add your bills</h3>
-          <p>Rent, phone, subscriptions. Budget Geek holds that money back so it's never counted as spendable.</p>
+          <p>Rent, phone, subscriptions. They're set aside first, so they're never counted as spendable. Add what's in your bank too, if you like.</p>
         </div>
         <div class="step reveal">
           <div class="step-n">03</div>
@@ -290,7 +317,7 @@
   <!-- PRIVACY STRIP -->
   <section class="wrap reveal" aria-label="Privacy and security">
     <div class="trust">
-      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><p><b>Encrypted</b><span>Your budget is encrypted before it's saved.</span></p></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><p><b>Private</b><span>Only you, and anyone you share with, can open your budget.</span></p></div>
       <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18M5 10v9M19 10v9M9 10v9M15 10v9M3 21h18M12 3l9 5H3z"/></svg><p><b>No bank login</b><span>You add what matters. We never ask for your bank password.</span></p></div>
       <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><p><b>No ads, no selling</b><span>No ad trackers, and your data is never sold.</span></p></div>
       <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><p><b>Face ID or fingerprint lock</b><span>Keep your budget private on a shared phone.</span></p></div>
@@ -312,7 +339,7 @@
           <ul>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Your daily safe-to-spend number</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Paydays, bills and reminders</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>10 Quick Adds a month</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>20 Quick Adds a month</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Savings, the iPhone widget and app lock</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Export to Excel, any year</li>
           </ul>
